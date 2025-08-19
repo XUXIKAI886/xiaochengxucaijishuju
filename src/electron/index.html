@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>美团数据监控</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #2c3e50;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        
+        .app-container {
+            display: flex;
+            height: 100vh;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .sidebar h1 {
+            font-size: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .nav-menu {
+            list-style: none;
+        }
+        
+        .nav-item {
+            margin-bottom: 10px;
+        }
+        
+        .nav-link {
+            display: block;
+            padding: 12px 15px;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .nav-link:hover,
+        .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: translateX(5px);
+        }
+        
+        .nav-link i {
+            margin-right: 10px;
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            margin-bottom: 25px;
+            border: 1px solid rgba(0, 123, 255, 0.08);
+        }
+        
+        .header h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-weight: 600;
+            font-size: 28px;
+            background: linear-gradient(135deg, #007bff, #6f42c1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .status-bar {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            border: 1px solid rgba(0, 123, 255, 0.1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #dc3545;
+        }
+        
+        .status-indicator.running {
+            background: #28a745;
+        }
+        
+        .content-area {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            padding: 30px;
+            min-height: 500px;
+            border: 1px solid rgba(0, 123, 255, 0.08);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn i {
+            margin-right: 5px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #0056b3, #004085);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: linear-gradient(135deg, #20c997, #17a2b8);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #c82333, #bd2130);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d, #545b62);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #545b62, #495057);
+        }
+        
+        .btn-info {
+            background: linear-gradient(135deg, #17a2b8, #138496);
+            color: white;
+        }
+        
+        .btn-info:hover {
+            background: linear-gradient(135deg, #138496, #117a8b);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .table th,
+        .table td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid rgba(0, 123, 255, 0.1);
+        }
+        
+        .table th {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            font-weight: 600;
+            color: #495057;
+            text-transform: uppercase;
+            font-size: 13px;
+            letter-spacing: 0.5px;
+        }
+        
+        .table tr:hover {
+            background: rgba(0, 123, 255, 0.03);
+        }
+        
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .progress-container {
+            margin: 25px 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            border-radius: 12px;
+            border: 1px solid rgba(0, 123, 255, 0.1);
+        }
+        
+        .progress-container h4 {
+            margin-bottom: 15px;
+            color: #495057;
+            font-weight: 600;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 24px;
+            background: #e9ecef;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #20c997, #17a2b8);
+            transition: width 0.3s ease;
+            border-radius: 12px;
+            position: relative;
+        }
+        
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.3) 50%, transparent 100%);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .progress-text {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 14px;
+            color: #495057;
+            font-weight: 500;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            padding: 25px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            border: 1px solid rgba(0, 123, 255, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #007bff, #6f42c1);
+        }
+        
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #007bff, #6f42c1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            line-height: 1.2;
+        }
+        
+        .stat-label {
+            color: #495057;
+            font-size: 14px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 5px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #007bff;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .text-center {
+            text-align: center;
+        }
+        
+        .text-muted {
+            color: #6c757d;
+        }
+        
+        .alert {
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .pagination button {
+            padding: 8px 12px;
+            border: 1px solid #dee2e6;
+            background: white;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        
+        .pagination button:hover {
+            background: #e9ecef;
+        }
+        
+        .pagination button.active {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+        
+        .pagination button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        /* 日志显示样式 */
+        .logs-display {
+            border: 1px solid rgba(0, 123, 255, 0.2);
+            border-radius: 12px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        #logs-content {
+            height: 320px;
+            overflow-y: auto;
+            padding: 15px;
+            font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            background: #ffffff;
+            border-bottom: 1px solid rgba(0, 123, 255, 0.1);
+            border-radius: 12px 12px 0 0;
+        }
+        
+        .log-entry {
+            margin-bottom: 6px;
+            padding: 6px 10px;
+            border-radius: 6px;
+            word-wrap: break-word;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+        
+        .log-entry:hover {
+            background: rgba(0, 123, 255, 0.05);
+        }
+        
+        .log-entry.info {
+            color: #0c5460;
+            border-left-color: #17a2b8;
+            background: rgba(23, 162, 184, 0.05);
+        }
+        
+        .log-entry.success {
+            color: #155724;
+            font-weight: 500;
+            border-left-color: #28a745;
+            background: rgba(40, 167, 69, 0.05);
+        }
+        
+        .log-entry.warning {
+            color: #856404;
+            border-left-color: #ffc107;
+            background: rgba(255, 193, 7, 0.05);
+        }
+        
+        .log-entry.error {
+            color: #721c24;
+            font-weight: 500;
+            border-left-color: #dc3545;
+            background: rgba(220, 53, 69, 0.05);
+        }
+        
+        .log-timestamp {
+            color: #6c757d;
+            font-size: 11px;
+            font-weight: 500;
+            opacity: 0.8;
+        }
+        
+        .logs-controls {
+            padding: 12px 15px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            background: rgba(0, 123, 255, 0.02);
+            border-radius: 0 0 12px 12px;
+        }
+        
+        .btn-sm {
+            padding: 4px 8px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 侧边栏 -->
+        <div class="sidebar">
+            <h1>美团数据监控</h1>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a class="nav-link active" data-page="dashboard">
+                        <i>📊</i> 监控面板
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-page="products">
+                        <i>📈</i> 产品数据
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-page="categories">
+                        <i>📋</i> 分类管理
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-page="reports">
+                        <i>📁</i> 报告导出
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-page="settings">
+                        <i>⚙️</i> 系统设置
+                    </a>
+                </li>
+            </ul>
+        </div>
+        
+        <!-- 主内容区 -->
+        <div class="main-content">
+            <!-- 头部状态栏 -->
+            <div class="header">
+                <h2 id="page-title">监控面板</h2>
+                <div class="status-bar">
+                    <div class="status-item">
+                        <div class="status-indicator" id="monitor-status"></div>
+                        <span id="monitor-text">监控状态: 未启动</span>
+                    </div>
+                    <div class="status-item">
+                        <span id="product-count">产品数量: 0</span>
+                    </div>
+                    <div class="status-item">
+                        <span id="last-update">最后更新: 无</span>
+                    </div>
+                    <div class="status-item">
+                        <span id="server-time">--:--:--</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 内容区域 -->
+            <div class="content-area">
+                <!-- 监控面板页面 -->
+                <div id="dashboard-page" class="page">
+                    <div class="button-group">
+                        <button class="btn btn-success" id="start-monitor">
+                            <i>🔄</i> 启动监控
+                        </button>
+                        <button class="btn btn-danger" id="stop-monitor" disabled>
+                            <i>⏹️</i> 停止监控
+                        </button>
+                        <button class="btn btn-primary" id="open-excel-folder">
+                            <i>💾</i> 打开表格文件夹
+                        </button>
+                        <button class="btn btn-info" id="open-images-folder">
+                            <i>🖼️</i> 打开图片文件夹
+                        </button>
+                        <button class="btn btn-secondary" id="refresh-status">
+                            <i>🔄</i> 刷新状态
+                        </button>
+                    </div>
+                    
+                    <!-- 处理进度 -->
+                    <div id="progress-container" class="progress-container hidden">
+                        <h4>处理进度</h4>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+                        </div>
+                        <div class="progress-text" id="progress-text">准备中...</div>
+                    </div>
+                    
+                    <!-- 统计信息 -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number" id="total-products">0</div>
+                            <div class="stat-label">总产品数</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="total-categories">0</div>
+                            <div class="stat-label">分类数量</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="downloaded-images">0</div>
+                            <div class="stat-label">已下载图片</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="processing-status">待机</div>
+                            <div class="stat-label">当前状态</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="current-file">无</div>
+                            <div class="stat-label">当前处理文件</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="processing-step">无</div>
+                            <div class="stat-label">处理步骤</div>
+                        </div>
+                    </div>
+                    
+                    <!-- 实时日志 -->
+                    <div id="logs-container">
+                        <h4 style="color: #495057; font-weight: 600; margin-bottom: 15px; font-size: 18px;">实时处理日志</h4>
+                        <div class="logs-display">
+                            <div id="logs-content">
+                                <div class="text-muted text-center">等待日志信息...</div>
+                            </div>
+                            <div class="logs-controls">
+                                <button class="btn btn-secondary btn-sm" id="clear-logs">清空日志</button>
+                                <button class="btn btn-primary btn-sm" id="toggle-auto-scroll">
+                                    <span id="auto-scroll-text">自动滚动：开</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 文件状态 -->
+                    <div id="file-status-container">
+                        <h4 style="color: #495057; font-weight: 600; margin-bottom: 15px; font-size: 18px;">监控文件状态</h4>
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>文件路径</th>
+                                        <th>状态</th>
+                                        <th>大小</th>
+                                        <th>最后修改</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="file-status-table">
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted">加载中...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 产品数据页面 -->
+                <div id="products-page" class="page hidden">
+                    <div class="button-group">
+                        <button class="btn btn-primary" id="refresh-products">
+                            <i>🔄</i> 刷新数据
+                        </button>
+                        <select id="category-filter" class="btn btn-secondary">
+                            <option value="">所有分类</option>
+                        </select>
+                    </div>
+                    
+                    <div id="products-container">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            <div>加载产品数据中...</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 分类管理页面 -->
+                <div id="categories-page" class="page hidden">
+                    <div class="button-group">
+                        <button class="btn btn-primary" id="refresh-categories">
+                            <i>🔄</i> 刷新分类
+                        </button>
+                    </div>
+                    
+                    <div id="categories-container">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            <div>加载分类数据中...</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 报告导出页面 -->
+                <div id="reports-page" class="page hidden">
+                    <div class="button-group">
+                        <button class="btn btn-success" id="export-excel">
+                            <i>🎯</i> 导出统一表格
+                        </button>
+                        <button class="btn btn-primary" id="export-by-category">
+                            <i>📝</i> 按分类分表导出
+                        </button>
+                        <button class="btn btn-secondary" id="open-reports-folder">
+                            <i>📁</i> 打开报告文件夹
+                        </button>
+                    </div>
+                    
+                    <div id="export-status" class="hidden">
+                        <div class="alert alert-info">
+                            <strong>导出中...</strong> 请稍候
+                        </div>
+                    </div>
+                    
+                    <div id="export-history">
+                        <h4>导出历史</h4>
+                        <div class="text-muted">暂无导出记录</div>
+                    </div>
+                </div>
+                
+                <!-- 系统设置页面 -->
+                <div id="settings-page" class="page hidden">
+                    <h4>系统信息</h4>
+                    <div id="system-info">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            <div>加载系统信息中...</div>
+                        </div>
+                    </div>
+                    
+                    <h4 style="margin-top: 30px;">应用设置</h4>
+                    <div class="button-group">
+                        <button class="btn btn-secondary" id="restart-app">
+                            <i>⚠️</i> 重启应用
+                        </button>
+                        <button class="btn btn-danger" id="quit-app">
+                            <i>🔧</i> 退出应用
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 加载渲染进程脚本 -->
+    <script src="renderer.js"></script>
+</body>
+</html>

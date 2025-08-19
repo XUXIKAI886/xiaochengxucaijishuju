@@ -1,0 +1,66 @@
+{
+  "name": "meituan-data-monitor",
+  "version": "1.0.0",
+  "description": "美团外卖数据监控应用",
+  "main": "src/electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "build": "electron-builder",
+    "build-win": "electron-builder --win",
+    "pack": "electron-builder --dir",
+    "install-python-deps": "pip install -r requirements.txt"
+  },
+  "devDependencies": {
+    "electron": "^26.0.0",
+    "electron-builder": "^24.0.0"
+  },
+  "dependencies": {
+    "axios": "^1.5.0"
+  },
+  "author": "Claude Code",
+  "license": "MIT",
+  "build": {
+    "appId": "com.meituan.data.monitor",
+    "productName": "美团外卖数据监控",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "data/**/*",
+      "requirements.txt",
+      "node_modules/**/*",
+      "!node_modules/.bin"
+    ],
+    "extraFiles": [
+      {
+        "from": "requirements.txt",
+        "to": "requirements.txt"
+      },
+      {
+        "from": "dist/python_backend_simple.exe",
+        "to": "python_backend.exe"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "美团数据监控"
+    },
+    "publish": null
+  }
+}
